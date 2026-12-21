@@ -1,5 +1,6 @@
 "use client";
 
+
 import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
@@ -51,17 +52,8 @@ const BUILD: Record<BridgeVariant, (tl: gsap.core.Timeline, q: Q) => void> = {
       .fromTo(q(".br-led"), { opacity: 0.15 }, { opacity: 1, duration: 0.1 }, 0.45)
       .to(q(".br-led"), { opacity: 0.3, duration: 0.1 }, 0.85);
   },
-  // Blob rises from behind the horizon, opens its eyes, looks around and blinks:
-  // a small teaser for the product section that follows.
   peek(tl, q) {
-    tl.fromTo(q(".br-dot"), { opacity: 0.12 }, { opacity: 0.9, duration: 0.12, stagger: { each: 0.02, from: "center" } }, 0.05)
-      .fromTo(q(".br-blob"), { y: 96 }, { y: 0, duration: 0.4, ease: "power2.out" }, 0.1)
-      .fromTo(q(".br-eye"), { scaleY: 0.12 }, { scaleY: 1, transformOrigin: "50% 50%", duration: 0.08, ease: "back.out(3)" }, 0.46)
-      .fromTo(q(".br-tip"), { opacity: 0.2 }, { opacity: 1, duration: 0.06 }, 0.48)
-      .to(q(".br-look"), { x: -7, duration: 0.1, ease: "power2.inOut" }, 0.56)
-      .to(q(".br-look"), { x: 7, duration: 0.14, ease: "power2.inOut" }, 0.68)
-      .to(q(".br-look"), { x: 0, duration: 0.08, ease: "power2.inOut" }, 0.84)
-      .to(q(".br-eye"), { scaleY: 0.12, duration: 0.03, yoyo: true, repeat: 1 }, 0.9);
+    tl.fromTo(q(".br-dot"), { opacity: 0.12 }, { opacity: 0.9, duration: 0.12, stagger: { each: 0.02, from: "center" } }, 0.05);
   },
   // Three meshed gears turn against each other; a ruler slides beneath them.
   gears(tl, q) {
@@ -160,30 +152,11 @@ const ART: Record<BridgeVariant, React.ReactNode> = {
   ),
   peek: (
     <>
-      <defs>
-        <clipPath id="br-peek-clip">
-          <rect x={0} y={0} width={W} height={124} />
-        </clipPath>
-      </defs>
       {/* horizon */}
       <line x1={0} y1={124} x2={W} y2={124} className="zb-line" strokeWidth={1.2} />
-      {Array.from({ length: 17 }, (_, i) => 360 + i * 30).filter((x) => x < 548 || x > 652).map((x) => (
+      {Array.from({ length: 17 }, (_, i) => 360 + i * 30).map((x) => (
         <circle key={x} cx={x} cy={124} r={2.2} className="br-dot zb-accent-f" />
       ))}
-      {/* Blob, clipped so it rises from behind the line */}
-      <g clipPath="url(#br-peek-clip)">
-        <g className="br-blob">
-          <line x1={600} y1={40} x2={600} y2={22} className="zb-edge" strokeWidth={1.6} />
-          <circle cx={600} cy={18} r={4.5} className="br-tip zb-accent-f" />
-          <rect x={540} y={40} width={120} height={104} rx={38} className="zb-metal" />
-          <rect x={540} y={40} width={120} height={104} rx={38} className="zb-edge" />
-          <rect x={556} y={58} width={88} height={50} rx={18} className="zb-lens" />
-          <g className="br-look">
-            <rect x={577} y={72} width={13} height={22} rx={6.5} className="br-eye zb-accent-f" style={{ transformBox: "fill-box" }} />
-            <rect x={610} y={72} width={13} height={22} rx={6.5} className="br-eye zb-accent-f" style={{ transformBox: "fill-box" }} />
-          </g>
-        </g>
-      </g>
     </>
   ),
   gears: (

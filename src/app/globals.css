@@ -312,7 +312,17 @@ html.light {
   z-index: 30;
 }
 
-h2 .cyber-gradient-text { display: inline-block; }
+main section:not(#home) h2 {
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+h2 .cyber-gradient-text {
+  display: inline-block;
+  max-width: 100%;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
 
 /* ── Lite mode (weaker devices, see lib/device.ts) ─────────────────────
    Frosted-glass blur is repainted every frame anything moves behind it,

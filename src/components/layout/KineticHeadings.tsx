@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { gsap, SplitText } from "@/lib/gsap";
+import { gsap } from "@/lib/gsap";
 import { queueScene } from "@/lib/sceneQueue";
-import { blurIn } from "@/lib/device";
 
 /**
  * Page-wide scroll motion that doesn't belong to one section:
- *  - every section heading below the hero: letters rise out of a mask with a 3D tilt
+ *  - every section heading below the hero: reveal the complete heading so glyphs can extend beyond the line box
  *  - [data-reveal="scan"]: the panel is "printed" top-down behind a cyan scan line
  *  - [data-depth="n"]: decorative parts drift at their own speed (parallax)
  */
@@ -21,21 +20,9 @@ export function KineticHeadings() {
       mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.utils.toArray<HTMLElement>("main section:not(#home) h2").forEach((heading) => {
-          heading.style.perspective = "600px";
-          SplitText.create(heading, {
-            type: "words,chars",
-            mask: "words",
-            // Gradient text can't be split per letter (background-clip breaks), so it moves as one piece
-            ignore: ".cyber-gradient-text",
-            autoSplit: true,
-            onSplit: (self) => {
-              const st = { trigger: heading, start: "top 85%", once: true };
-              const tl = gsap.timeline({ scrollTrigger: st });
-              tl.from(self.chars, { yPercent: 115, rotationX: -75, opacity: 0, duration: 1, stagger: 0.018, ease: "expo.out" });
-              const whole = heading.querySelectorAll(".cyber-gradient-text");
-              if (whole.length) tl.from(whole, { y: 40, opacity: 0, ...blurIn(10), duration: 1, ease: "expo.out" }, 0.15);
-              return tl;
-            },
+          gsap.from(heading, {
+            y: 20, opacity: 0, duration: 0.65, ease: "power3.out",
+            scrollTrigger: { trigger: heading, start: "top 92%", once: true },
           });
         });
 
