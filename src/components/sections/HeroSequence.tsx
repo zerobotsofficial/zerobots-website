@@ -7,15 +7,20 @@ import { blurIn } from "@/lib/device";
 import { zeroBotsFont } from "@/app/fonts";
 import { handleSectionLink } from "@/lib/scroll";
 import { AmrUnit } from "@/components/graphic/AmrUnit";
-// Each floating part travels to a staging point, then seats in the chassis.
+// Each of the 10 robot components travels in 3D space from a scattered viewport coordinate
+// to a 5-8 cm spaced 3D cutaway staging point, then seats into the assembled AMR + arm.
 // Start coordinates are fractions of the viewport. Approach offsets use SVG units.
 const assembly = [
-  { name: "base", start: [0.23, 0.73], approach: [0, 176], angle: -12, scale: 0.43 },
-  { name: "wheel", start: [0.87, 0.63], approach: [102, 62], angle: 75, scale: 1.45 },
-  { name: "battery", start: [0.16, 0.28], approach: [0, 77], angle: 21, scale: 0.55 },
-  { name: "pcb", start: [0.54, 0.17], approach: [0, -20], angle: -24, scale: 0.62 },
-  { name: "shell", start: [0.68, 0.78], approach: [0, -159], angle: 12, scale: 0.41 },
-  { name: "deck", start: [0.82, 0.29], approach: [0, -243], angle: -15, scale: 0.39 },
+  { name: "chassis", start: [0.22, 0.74], approach: [-326, 104, -30], tilt: [12, -16], explodedScale: 0.6, angle: -10, scale: 0.5 },
+  { name: "wheels", start: [0.88, 0.68], approach: [87, 78, 55], tilt: [-8, 22], explodedScale: 0.68, angle: 55, scale: 1.15 },
+  { name: "lidars", start: [0.14, 0.42], approach: [-887, 99, 40], tilt: [10, 18], explodedScale: 0.62, angle: -28, scale: 1.1 },
+  { name: "deck", start: [0.78, 0.24], approach: [-139, -114, 20], tilt: [16, -12], explodedScale: 0.6, angle: 12, scale: 0.52 },
+  { name: "turret", start: [0.46, 0.82], approach: [-618, -62, 65], tilt: [-10, -20], explodedScale: 0.68, angle: -16, scale: 0.68 },
+  { name: "shoulder", start: [0.64, 0.16], approach: [236, -224, -40], tilt: [14, 18], explodedScale: 0.65, angle: 22, scale: 0.62 },
+  { name: "elbow", start: [0.26, 0.20], approach: [-42, -201, 75], tilt: [-14, 16], explodedScale: 0.65, angle: -24, scale: 0.68 },
+  { name: "actuator", start: [0.84, 0.46], approach: [-410, -204, 95], tilt: [16, -18], explodedScale: 0.72, angle: 34, scale: 0.95 },
+  { name: "conduit", start: [0.54, 0.14], approach: [-836, -166, -25], tilt: [-12, 14], explodedScale: 0.68, angle: -18, scale: 0.82 },
+  { name: "gripper", start: [0.16, 0.64], approach: [-772, 19, 110], tilt: [12, 24], explodedScale: 0.74, angle: 38, scale: 1.05 },
 ];
 
 export function HeroSequence() {
@@ -40,7 +45,7 @@ export function HeroSequence() {
         (ctx) => {
           const { reduce, mobile } = ctx.conditions as { reduce: boolean; mobile: boolean };
           const q = gsap.utils.selector(el);
-          const asm = (name: string) => q<SVGGElement>(`[data-asm="${name}"]`);
+          const asm = (name: string) => q<HTMLElement>(`[data-asm="${name}"]`);
 
           const brand = SplitText.create(q(".hero-brand-word"), { type: "chars" });
           const lines = q(".hero-line");
@@ -58,16 +63,34 @@ export function HeroSequence() {
 
           /* ── Initial state ─────────────────────────────── */
           const frame = q<HTMLElement>(".hero-amr-layer")[0];
-          const parts = assembly.map(({ name, start, angle, scale, approach }) => {
+          const parts = assembly.map(({ name, start, angle, scale, approach, tilt, explodedScale }, index) => {
             const part = asm(name)[0];
-            const box = part.getBBox();
+            const inner = part.querySelector<SVGGElement>("[data-part]")!;
+            const box = inner.getBBox();
+            const originX = ((box.x + box.width / 2 + 10) / 620) * 100;
+            const originY = ((box.y + box.height / 2 + 40) / 680) * 100;
             const initial = {
-              x: () => (el.clientWidth * start[0] - frame.offsetLeft) * 620 / frame.offsetWidth + 300 - box.x - box.width / 2,
-              y: () => (el.clientHeight * start[1] - frame.offsetTop) * 620 / frame.offsetWidth + 260 - box.y - box.height / 2,
-              rotation: angle, scale,
+              x: () => {
+                const centerPx = frame.offsetLeft - frame.offsetWidth / 2 + (originX / 100) * frame.offsetWidth;
+                return el.clientWidth * start[0] - centerPx;
+              },
+              y: () => {
+                const centerPx = frame.offsetTop - frame.offsetHeight / 2 + (originY / 100) * frame.offsetHeight;
+                return el.clientHeight * start[1] - centerPx;
+              },
+              z: (index % 2 === 0 ? -1 : 1) * (70 + index * 14),
+              rotationX: tilt[0] * 2.1,
+              rotationY: tilt[1] * 2.1,
+              rotation: angle,
+              scale,
             };
-            gsap.set(part, { ...initial, transformOrigin: "50% 50%", opacity: 0 });
-            return { part, initial, approach };
+            gsap.set(part, {
+              ...initial,
+              transformPerspective: 1100,
+              transformOrigin: `${originX.toFixed(1)}% ${originY.toFixed(1)}%`,
+              opacity: 0,
+            });
+            return { part, initial, approach, tilt, explodedScale };
           });
           gsap.set(q(".amr-led"), { opacity: 0.12 });
           gsap.set(q(".hero-final"), { autoAlpha: 1 });
@@ -110,7 +133,7 @@ export function HeroSequence() {
               stagger: { each: 0.07, from: "random" },
             })
             .from(q(".hero-brand-sub"), { opacity: 0, letterSpacing: "1.4em", duration: 1.4, ease: "expo.out" }, 0.9)
-            .to(q("[data-asm]"), { opacity: 0.72, duration: 1.6, stagger: { each: 0.06, from: "random" } }, 0.6)
+            .to(q("[data-asm]"), { opacity: 0.34, duration: 1.6, stagger: { each: 0.06, from: "random" } }, 0.6)
             .from(q(".hero-hud-fade"), { opacity: 0, y: 12, duration: 1, stagger: 0.1 }, 1.2);
           // Arriving mid-page (e.g. a #section link): skip straight to the end of the intro
           if (window.scrollY > 5) intro.progress(1);
@@ -143,43 +166,49 @@ export function HeroSequence() {
           // the intro, scrolling back to the top would restore half-built letters.
           const addBrandExplode = () => {
             tl.to(q(".hero-scroll-hint"), { autoAlpha: 0, duration: 0.3 }, 0)
-            .fromTo(
-              brand.chars,
-              { x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, opacity: 1, ...blurIn(0) },
-              {
-                x: () => gsap.utils.random(-500, 500),
-                y: () => gsap.utils.random(-320, 320),
-                z: () => gsap.utils.random(400, 900),
-                rotationX: () => gsap.utils.random(-120, 120),
-                rotationY: () => gsap.utils.random(-120, 120),
-                opacity: 0,
-                ...blurIn(14),
-                duration: 1.3,
-                ease: "power2.in",
-                stagger: { each: 0.03, from: "center" },
-                immediateRender: false,
-              },
-              0
-            )
-            .to(q(".hero-brand-sub"), { opacity: 0, y: -30, duration: 0.6 }, 0);
+              .fromTo(
+                brand.chars,
+                { x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, opacity: 1, ...blurIn(0) },
+                {
+                  x: () => gsap.utils.random(-500, 500),
+                  y: () => gsap.utils.random(-320, 320),
+                  z: () => gsap.utils.random(400, 900),
+                  rotationX: () => gsap.utils.random(-120, 120),
+                  rotationY: () => gsap.utils.random(-120, 120),
+                  opacity: 0,
+                  ...blurIn(14),
+                  duration: 1.3,
+                  ease: "power2.in",
+                  stagger: { each: 0.03, from: "center" },
+                  immediateRender: false,
+                },
+                0
+              )
+              .to(q(".hero-brand-sub"), { opacity: 0, y: -30, duration: 0.6 }, 0);
           };
           if (intro.progress() === 1) addBrandExplode();
           else intro.eventCallback("onComplete", addBrandExplode);
 
           tl.fromTo(camera, { z: 0, rotationY: 0, rotationX: 0 }, { z: 125, rotationY: -3, rotationX: 0, duration: 3.2, ease: "power1.inOut" }, 0);
 
-          // Hold the cutaway before seating the layers from the drive up.
-          parts.forEach(({ part, initial, approach }, index) => {
+          // Hold the 3D cutaway before seating all 10 components from the base up.
+          parts.forEach(({ part, initial, approach, tilt, explodedScale }, index) => {
             const exploded = {
-              x: approach[0], y: approach[1], scale: index === 1 ? 1 : 0.68,
-              rotation: 0, opacity: 1,
+              x: () => (mobile ? approach[0] * 0.22 + 75 : approach[0]) * (frame.offsetWidth / 620),
+              y: () => (mobile ? approach[1] * 0.55 : approach[1]) * (frame.offsetWidth / 620),
+              z: mobile ? approach[2] * 0.45 : approach[2],
+              rotationX: mobile ? tilt[0] * 0.4 : tilt[0],
+              rotationY: mobile ? tilt[1] * 0.4 : tilt[1],
+              scale: explodedScale,
+              rotation: 0,
+              opacity: 0.36,
             };
-            tl.fromTo(part, { ...initial, opacity: 0.72 }, {
-              ...exploded, duration: 1.15, ease: "power2.inOut", immediateRender: false,
-            }, 0.12 + index * 0.21);
+            tl.fromTo(part, { ...initial, opacity: 0.34 }, {
+              ...exploded, duration: 1.05, ease: "power2.inOut", immediateRender: false,
+            }, 0.1 + index * 0.12);
             tl.fromTo(part, exploded, {
-              x: 0, y: 0, scale: 1, duration: 0.63, ease: "power2.inOut", immediateRender: false,
-            }, 3.36 + index * 0.54);
+              x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, scale: 1, opacity: 1, duration: 0.55, ease: "power2.inOut", immediateRender: false,
+            }, 3.15 + index * 0.31);
           });
 
           // Each step = one kicker + its headline lines (two h2s for two-line steps)

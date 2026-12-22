@@ -266,6 +266,52 @@ html.light .shadow-\[0_30px_60px_rgba\(0\,0\,0\,0\.9\)\] {
   --zb-accent: #00f0ff;
   --zb-lens: #020607;
   --zb-dim-ink: #6d7c84;
+
+  /* BLOB hardware theme tokens (dark mode: matte dark-slate & cyan reference) */
+  --blob-shell-1: #2c353d;
+  --blob-shell-2: #1e242b;
+  --blob-shell-3: #171c22;
+  --blob-shell-4: #0f1418;
+  --blob-torso-1: #262e36;
+  --blob-torso-2: #1a2026;
+  --blob-torso-3: #151a20;
+  --blob-torso-4: #0d1115;
+  --blob-arm-1: #28313a;
+  --blob-arm-2: #1b2229;
+  --blob-arm-3: #151a20;
+  --blob-arm-4: #0c1014;
+  --blob-dock-1: #12181d;
+  --blob-dock-2: #232c34;
+  --blob-dock-3: #171d23;
+  --blob-dock-4: #0e1317;
+  --blob-dock-5: #090c0f;
+  --blob-ear-1: #3c454d;
+  --blob-ear-2: #2d343a;
+  --blob-ear-3: #1a2026;
+  --blob-ear-4: #0d1115;
+  --blob-rim-1: #0a0e11;
+  --blob-rim-2: #1d242b;
+  --blob-rim-3: #141b21;
+  --blob-rim-4: #090c0f;
+  --blob-visor-1: #033135;
+  --blob-visor-2: #002224;
+  --blob-visor-3: #001113;
+  --blob-visor-sheen: #64e8f5;
+  --blob-highlight: #556f7c;
+  --blob-stroke: #64828c;
+  --blob-stroke-soft: #556f7c;
+  --blob-bezel: #0d1317;
+  --blob-dock-pad: #141b21;
+  --blob-dock-recess: #080c0f;
+  --blob-collar-shadow: #080c0f;
+  --blob-seam-dark: #090d10;
+  --blob-seam-hi: #556f7c;
+  --blob-led-slot: #00363d;
+  --blob-led: #16e8f5;
+  --blob-led-core: #8df8ff;
+  --blob-eye: #00f1ff;
+  --blob-eye-core: #8ff9ff;
+  --blob-shadow: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.65));
 }
 
 html.light {
@@ -277,6 +323,56 @@ html.light {
   --zb-accent: #0b9db3;
   --zb-lens: #10171b;
   --zb-dim-ink: #54636c;
+
+  /* BLOB hardware theme tokens (light mode: clean light-grey chassis) */
+  --blob-shell-1: #eaedf2;
+  --blob-shell-2: #d2d7e0;
+  --blob-shell-3: #b0b6c2;
+  --blob-shell-4: #878e9c;
+  --blob-torso-1: #e0e4ec;
+  --blob-torso-2: #c8cdd7;
+  --blob-torso-3: #a8aeb9;
+  --blob-torso-4: #848b98;
+  --blob-arm-1: #e2e6ee;
+  --blob-arm-2: #c6ccd6;
+  --blob-arm-3: #a4aab6;
+  --blob-arm-4: #7f8694;
+  --blob-dock-1: #b4bac5;
+  --blob-dock-2: #d8dce4;
+  --blob-dock-3: #c7ccd6;
+  --blob-dock-4: #a2a8b4;
+  --blob-dock-5: #808794;
+  --blob-ear-1: #4f525d;
+  --blob-ear-2: #292b33;
+  --blob-ear-3: #14151a;
+  --blob-ear-4: #090a0d;
+  --blob-rim-1: #1b1c22;
+  --blob-rim-2: #3c3f49;
+  --blob-rim-3: #2a2c34;
+  --blob-rim-4: #121318;
+  --blob-visor-1: #171920;
+  --blob-visor-2: #090a0e;
+  --blob-visor-3: #030305;
+  --blob-visor-sheen: #ffffff;
+  --blob-highlight: #ffffff;
+  --blob-stroke: #8a92a0;
+  --blob-stroke-soft: #9aa2b0;
+  --blob-bezel: #191b22;
+  --blob-dock-pad: #292b33;
+  --blob-dock-recess: #0c0d11;
+  --blob-collar-shadow: #181a20;
+  --blob-seam-dark: #6d7380;
+  --blob-seam-hi: #eef0f5;
+  --blob-led-slot: #464b56;
+  --blob-led: #16e8f5;
+  --blob-led-core: #ffffff;
+  --blob-eye: #00e8f8;
+  --blob-eye-core: #8cf9ff;
+  --blob-shadow: drop-shadow(0 20px 36px rgba(16, 23, 27, 0.16));
+}
+
+.blob-svg {
+  filter: var(--blob-shadow);
 }
 
 .zb-metal { fill: var(--zb-metal-1); }
